@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b4e">
+  <meta name="description" content="Ứng dụng quản lý nhân sự NEXO HR">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>NEXO HR</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; color:#172b45; background:radial-gradient(circle at 90% 0%,#dcecff 0,transparent 35%),linear-gradient(160deg,#f4f8fd,#eaf1fa); display:grid; place-items:center; padding:22px }
+    main { width:min(100%,480px); background:#fff; border:1px solid #e1eaf4; border-radius:26px; padding:28px; box-shadow:0 20px 60px #102b4e18; text-align:center }
+    .logo { width:78px;height:78px;border-radius:22px;background:linear-gradient(135deg,#102b4e,#2588d8);display:grid;place-items:center;color:#fff;font-size:42px;font-weight:900;margin:0 auto 18px;position:relative }
+    .logo:after { content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#facc15;right:13px;top:12px }
+    h1 { margin:0;font-size:27px;letter-spacing:-.7px }
+    p { color:#64758b;line-height:1.6;font-size:14px }
+    .btn { display:flex;justify-content:center;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:15px 18px;background:linear-gradient(135deg,#1769b0,#318ee2);color:white;text-decoration:none;font-weight:800;font-size:15px;box-shadow:0 9px 22px #1769b02b }
+    .secondary { margin-top:10px;background:#edf4fb;color:#1b4268;box-shadow:none }
+    .hint { margin-top:18px;padding:12px;border-radius:13px;background:#f4f8fc;color:#60738a;font-size:12px;text-align:left }
+    .status { margin-top:15px;font-size:12px;color:#718198 }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo" aria-hidden="true">N</div>
+    <h1>NEXO HR</h1>
+    <p>Quản lý nhân sự · Chấm công · Ca làm · Tài sản</p>
+    <a class="btn" href="https://script.google.com/macros/s/AKfycbwU85qWsLfqC6SG2v4xg64oG7OkGFM3EYyoE3KNOgdOaBTbjrH-EIB0X-JqtHPjmPqa/exec" rel="noopener">Mở hệ thống NEXO HR <span aria-hidden="true">→</span></a>
+    <button id="install" class="btn secondary" hidden>Cài đặt NEXO HR</button>
+    <div class="hint">
+      <strong>Lưu ý:</strong> Đây là lớp PWA khởi chạy. Dữ liệu và đăng nhập vẫn được xử lý trên hệ thống Google Apps Script hiện tại. Khi không có mạng, ứng dụng không cho ghi nhận chấm công ngoại tuyến.
+    </div>
+    <div id="status" class="status">Đang chuẩn bị ứng dụng…</div>
+  </main>
+  <script>
+    let deferredPrompt = null;
+    const installButton = document.getElementById('install');
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton.hidden = true;
+    });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => document.getElementById('status').textContent = 'PWA đã sẵn sàng · Có thể cài lên màn hình chính')
+        .catch(() => document.getElementById('status').textContent = 'PWA đang chạy ở chế độ trực tuyến');
+    } else {
+      document.getElementById('status').textContent = 'Mở qua HTTPS để cài đặt PWA';
+    }
+  </script>
+</body>
+</html>
